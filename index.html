@@ -4,14 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calendario de Exámenes - Delegación de Estudiantes</title>
-    <!-- Tipografía corporativa IBM Plex Sans -->
     <style>
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap');
 
         body { 
             font-family: 'IBM Plex Sans', sans-serif; 
-            background-color: #ede9e3; /* Warm Gray 1C */
-            color: #002028; /* Pantone 99/27/22/80 */
+            background-color: #ede9e3; 
+            color: #002028; 
             max-width: 900px; 
             margin: 0 auto; 
             padding: 30px 20px; 
@@ -39,23 +38,30 @@
             color: #002028;
         }
 
-        .curso-bloque { margin-top: 20px; margin-bottom: 15px; }
+        .curso-bloque { margin-top: 20px; margin-bottom: 25px; }
         .curso-titulo { 
             background-color: #002028; 
             color: #ffffff; 
             padding: 10px 15px; 
             border-radius: 4px; 
             margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .cuatri-titulo {
+            font-weight: 700;
+            color: rgb(224, 59, 35);
+            margin-top: 15px;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ccc;
         }
         
-        .asignatura-item { 
-            margin-bottom: 8px; 
-            padding-left: 10px;
-        }
+        .asignatura-item { margin-bottom: 8px; padding-left: 10px; }
         .asignatura-item label { cursor: pointer; }
 
         button { 
-            background-color: rgb(224, 59, 35); /* Warm Red C */
+            background-color: rgb(224, 59, 35); 
             color: #ffffff; 
             font-family: 'IBM Plex Sans', sans-serif;
             font-weight: 700;
@@ -69,9 +75,15 @@
         }
         button:hover { background-color: #b92b17; }
         
-        /* Estilos específicos para el PDF generado */
-        #calendario-pdf { 
+        /* Contenedor invisible en pantalla pero renderizado por el navegador para evitar PDF en blanco */
+        #contenedor-pdf-generacion { 
+            position: absolute; 
+            left: -9999px; 
+            top: 0; 
+            width: 1000px; 
             display: none; 
+        }
+        #calendario-pdf { 
             padding: 40px; 
             background-color: #ffffff;
             color: #002028;
@@ -110,36 +122,38 @@
     <div class="seccion" id="seccion-asignaturas" style="display: none;">
         <p><strong>2. Selecciona las asignaturas en las que estás matriculado/a:</strong></p>
         <div id="lista-asignaturas">
-            <!-- Las asignaturas agrupadas por curso se inyectarán aquí -->
+            <!-- Asignaturas agrupadas dinámicamente -->
         </div>
     </div>
 
     <button id="generar-pdf" style="display: none;">Generar y Descargar PDF</button>
 
-    <!-- Contenedor del PDF (Oculto en pantalla) -->
-    <div id="calendario-pdf">
-        <div class="pdf-header">
-            <h2 style="color: rgb(224, 59, 35); margin-bottom: 5px;">Calendario Personalizado de Exámenes</h2>
-            <h3 style="margin-top: 0;" id="pdf-titulacion"></h3>
-            <p>Curso 2026/2027</p>
-        </div>
-        
-        <table id="tabla-pdf">
-            <thead>
-                <tr>
-                    <th>Asignatura</th>
-                    <th>Convocatoria I</th>
-                    <th>Convocatoria II</th>
-                    <th>Convocatoria III</th>
-                </tr>
-            </thead>
-            <tbody id="cuerpo-tabla-pdf"></tbody>
-        </table>
+    <!-- Contenedor oculto estructurado para evitar el error de PDF en blanco -->
+    <div id="contenedor-pdf-generacion">
+        <div id="calendario-pdf">
+            <div class="pdf-header">
+                <h2 style="color: rgb(224, 59, 35); margin-bottom: 5px;">Calendario Personalizado de Exámenes</h2>
+                <h3 style="margin-top: 0;" id="pdf-titulacion"></h3>
+                <p>Curso 2026/2027</p>
+            </div>
+            
+            <table id="tabla-pdf">
+                <thead>
+                    <tr>
+                        <th>Asignatura</th>
+                        <th>Convocatoria I</th>
+                        <th>Convocatoria II</th>
+                        <th>Convocatoria III</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla-pdf"></tbody>
+            </table>
 
-        <div id="pdf-incidencias" class="incidencias-box"></div>
+            <div id="pdf-incidencias" class="incidencias-box"></div>
 
-        <div class="pdf-footer">
-            <p>Documento generado mediante la herramienta de la Delegación de Estudiantes de la Facultad de Derecho.</p>
+            <div class="pdf-footer">
+                <p>Documento generado mediante la herramienta de la Delegación de Estudiantes de la Facultad de Derecho.</p>
+            </div>
         </div>
     </div>
 
