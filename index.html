@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Exámenes - Delegación de Estudiantes</title>
+    <!-- Tipografía corporativa IBM Plex Sans -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap');
+
+        body { 
+            font-family: 'IBM Plex Sans', sans-serif; 
+            background-color: #ede9e3; /* Warm Gray 1C */
+            color: #002028; /* Pantone 99/27/22/80 */
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 30px 20px; 
+        }
+        h1, h2, h3 { color: #002028; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header p { font-weight: 500; color: rgb(224, 59, 35); }
+        
+        .seccion { 
+            background-color: #ffffff; 
+            padding: 25px; 
+            border-radius: 8px; 
+            margin-bottom: 25px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        select { 
+            width: 100%; 
+            padding: 12px; 
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 16px;
+            border: 2px solid #002028;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            color: #002028;
+        }
+
+        .curso-bloque { margin-top: 20px; margin-bottom: 15px; }
+        .curso-titulo { 
+            background-color: #002028; 
+            color: #ffffff; 
+            padding: 10px 15px; 
+            border-radius: 4px; 
+            margin-bottom: 10px;
+        }
+        
+        .asignatura-item { 
+            margin-bottom: 8px; 
+            padding-left: 10px;
+        }
+        .asignatura-item label { cursor: pointer; }
+
+        button { 
+            background-color: rgb(224, 59, 35); /* Warm Red C */
+            color: #ffffff; 
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 700;
+            padding: 15px 25px; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        button:hover { background-color: #b92b17; }
+        
+        /* Estilos específicos para el PDF generado */
+        #calendario-pdf { 
+            display: none; 
+            padding: 40px; 
+            background-color: #ffffff;
+            color: #002028;
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+        .pdf-header { border-bottom: 3px solid rgb(224, 59, 35); padding-bottom: 10px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { border: 1px solid #002028; padding: 12px; text-align: left; }
+        th { background-color: #002028; color: #ffffff; }
+        tr:nth-child(even) { background-color: #ede9e3; }
+        .pdf-footer { margin-top: 30px; font-size: 12px; color: #666; border-top: 1px solid #ccc; padding-top: 10px; }
+        .incidencias-box { margin-top: 20px; padding: 15px; border: 2px dashed rgb(224, 59, 35); font-weight: 500; }
+    </style>
+    <!-- Librería HTML2PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Generador de Calendarios de Exámenes</h1>
+        <p>Delegación de Estudiantes de la Facultad de Derecho</p>
+        <p style="color: #002028; font-size: 14px;">Curso Académico 2026/2027</p>
+    </div>
+
+    <div class="seccion">
+        <label for="titulacion"><strong>1. Selecciona tu titulación:</strong></label><br><br>
+        <select id="titulacion">
+            <option value="">-- Elige una opción --</option>
+            <option value="derecho">Grado en Derecho</option>
+            <option value="politicas">Grado en Ciencias Políticas y GAP</option>
+            <option value="criminologia">Grado en Criminología</option>
+            <option value="doble">Doble Titulación Criminología y Seguridad</option>
+        </select>
+    </div>
+
+    <div class="seccion" id="seccion-asignaturas" style="display: none;">
+        <p><strong>2. Selecciona las asignaturas en las que estás matriculado/a:</strong></p>
+        <div id="lista-asignaturas">
+            <!-- Las asignaturas agrupadas por curso se inyectarán aquí -->
+        </div>
+    </div>
+
+    <button id="generar-pdf" style="display: none;">Generar y Descargar PDF</button>
+
+    <!-- Contenedor del PDF (Oculto en pantalla) -->
+    <div id="calendario-pdf">
+        <div class="pdf-header">
+            <h2 style="color: rgb(224, 59, 35); margin-bottom: 5px;">Calendario Personalizado de Exámenes</h2>
+            <h3 style="margin-top: 0;" id="pdf-titulacion"></h3>
+            <p>Curso 2026/2027</p>
+        </div>
+        
+        <table id="tabla-pdf">
+            <thead>
+                <tr>
+                    <th>Asignatura</th>
+                    <th>Convocatoria I</th>
+                    <th>Convocatoria II</th>
+                    <th>Convocatoria III</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpo-tabla-pdf"></tbody>
+        </table>
+
+        <div id="pdf-incidencias" class="incidencias-box"></div>
+
+        <div class="pdf-footer">
+            <p>Documento generado mediante la herramienta de la Delegación de Estudiantes de la Facultad de Derecho.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
