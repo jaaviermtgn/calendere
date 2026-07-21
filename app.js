@@ -290,12 +290,14 @@ const baseDatos = {
 const selectTitulacion = document.getElementById('titulacion');
 const seccionAsignaturas = document.getElementById('seccion-asignaturas');
 const listaAsignaturas = document.getElementById('lista-asignaturas');
-const botonGenerarPDF = document.getElementById('generar-pdf');
+const botonGenerarVista = document.getElementById('generar-vista');
 let datosTitulacionActiva = null;
 
+// Lógica de llenado de selectores
 selectTitulacion.addEventListener('change', function() {
     const seleccion = this.value;
     listaAsignaturas.innerHTML = ''; 
+    document.getElementById('calendario-resultados').style.display = 'none';
 
     if (seleccion === "doble") {
         datosTitulacionActiva = {
@@ -311,7 +313,7 @@ selectTitulacion.addEventListener('change', function() {
 
     if (datosTitulacionActiva) {
         seccionAsignaturas.style.display = 'block';
-        botonGenerarPDF.style.display = 'block';
+        botonGenerarVista.style.display = 'block';
 
         for (const [curso, cuatrimestres] of Object.entries(datosTitulacionActiva.cursos)) {
             const bloqueCurso = document.createElement('div');
@@ -350,11 +352,21 @@ selectTitulacion.addEventListener('change', function() {
         }
     } else {
         seccionAsignaturas.style.display = 'none';
-        botonGenerarPDF.style.display = 'none';
+        botonGenerarVista.style.display = 'none';
     }
 });
 
-botonGenerarPDF.addEventListener('click', function() {
+// Helper para igualar el formato de fechas y poder compararlas matemáticamente
+function normalizarFecha(fecha) {
+    if (!fecha || fecha === "-") return Math.random().toString();
+    let f = fecha.toLowerCase().trim();
+    f = f.replace(/ de /g, ' '); // Elimina los 'de' (ej: 14 de mayo -> 14 mayo)
+    if (f.endsWith(' dic')) f = f.replace(' dic', ' diciembre'); // Iguala los meses abreviados
+    return f;
+}
+
+// Generación de vista y cálculo de colisiones
+botonGenerarVista.addEventListener('click', function() {
     const checkboxesMarcados = document.querySelectorAll('#lista-asignaturas input[type="checkbox"]:checked');
     
     if (checkboxesMarcados.length === 0) {
@@ -362,43 +374,59 @@ botonGenerarPDF.addEventListener('click', function() {
         return;
     }
 
-    // Llenar datos en la plantilla
-    document.getElementById('pdf-titulacion').innerText = datosTitulacionActiva.nombre;
-    document.getElementById('pdf-incidencias').innerText = datosTitulacionActiva.incidencias;
+    // Configurar información de cabecera
+    document.getElementById('res-titulacion').innerText = datosTitulacionActiva.nombre;
+    document.getElementById('res-incidencias').innerText = datosTitulacionActiva.incidencias;
     
-    const cuerpoTabla = document.getElementById('cuerpo-tabla-pdf');
+    const cuerpoTabla = document.getElementById('cuerpo-tabla-res');
     cuerpoTabla.innerHTML = ''; 
 
+    let hayColision = false;
+    let fechasC1 = new Set();
+    let fechasC2 = new Set();
+    let fechasC3 = new Set();
+
+    // Rellenamos tabla y comprobamos colisiones simultáneamente
     checkboxesMarcados.forEach(checkbox => {
+        const c1 = checkbox.getAttribute('data-c1');
+        const c2 = checkbox.getAttribute('data-c2');
+        const c3 = checkbox.getAttribute('data-c3');
+        
+        // Comprobar colisiones
+        const n1 = normalizarFecha(c1);
+        const n2 = normalizarFecha(c2);
+        const n3 = normalizarFecha(c3);
+        
+        if (fechasC1.has(n1) || fechasC2.has(n2) || fechasC3.has(n3)) {
+            hayColision = true;
+        }
+
+        fechasC1.add(n1);
+        fechasC2.add(n2);
+        fechasC3.add(n3);
+
+        // Añadir a la tabla
         const fila = document.createElement('tr');
         fila.innerHTML = `
             <td><strong>${checkbox.getAttribute('data-nombre')}</strong></td>
-            <td>${checkbox.getAttribute('data-c1')}</td>
-            <td>${checkbox.getAttribute('data-c2')}</td>
-            <td>${checkbox.getAttribute('data-c3')}</td>
+            <td>${c1}</td>
+            <td>${c2}</td>
+            <td>${c3}</td>
         `;
         cuerpoTabla.appendChild(fila);
     });
 
-    const contenedor = document.getElementById('contenedor-pdf-generacion');
-    const elementoPDF = document.getElementById('calendario-pdf');
+    // Mostrar/ocultar alerta de colisión
+    const alerta = document.getElementById('alerta-colision');
+    if (hayColision) {
+        alerta.style.display = 'block';
+    } else {
+        alerta.style.display = 'none';
+    }
+
+    // Mostrar contenedor de resultados
+    document.getElementById('calendario-resultados').style.display = 'block';
     
-    // Mostramos el elemento visualmente en el navegador, pero con opacidad cero para evitar destellos extraños
-    contenedor.style.display = 'block';
-
-    // Añadimos un pequeño retraso de 100 milisegundos para que el navegador procese el renderizado real de la tabla
-    setTimeout(() => {
-        const opcionesPDF = {
-            margin:       15,
-            filename:     'Calendario_Examenes_UMU_26_27.pdf',
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, windowWidth: 1200 }, 
-            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
-        };
-
-        html2pdf().set(opcionesPDF).from(elementoPDF).save().then(() => {
-            // Cuando finaliza la descarga, ocultamos el contenedor de nuevo
-            contenedor.style.display = 'none';
-        });
-    }, 100);
+    // Hacer scroll automático hasta los resultados para mejor experiencia de usuario
+    document.getElementById('calendario-resultados').scrollIntoView({ behavior: 'smooth' });
 });

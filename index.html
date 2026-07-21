@@ -75,36 +75,42 @@
         }
         button:hover { background-color: #b92b17; }
         
-        /* SOLUCIÓN AL PDF EN BLANCO: Se posiciona de forma absoluta, invisible pero renderizado */
-        #contenedor-pdf-generacion { 
-            position: absolute; 
-            top: 0; 
-            left: 0; 
-            width: 100%;
-            z-index: -9999; 
-            opacity: 0; 
-            pointer-events: none;
+        /* Estilos del resultado en pantalla */
+        #calendario-resultados { 
             display: none; 
-        }
-        
-        /* Se define un ancho estático para que la captura de imagen sea exacta */
-        #calendario-pdf { 
-            width: 1050px; 
-            padding: 40px; 
+            padding: 30px; 
             background-color: #ffffff;
-            color: #002028;
-            font-family: 'IBM Plex Sans', sans-serif;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-top: 30px;
         }
-        .pdf-header { border-bottom: 3px solid rgb(224, 59, 35); padding-bottom: 10px; margin-bottom: 20px; }
+        .res-header { border-bottom: 3px solid rgb(224, 59, 35); padding-bottom: 10px; margin-bottom: 20px; }
+        
+        /* Alerta de Coincidencia de Exámenes */
+        .alerta-incidencias {
+            display: none; /* Oculto por defecto, se activa por JS */
+            background-color: rgb(224, 59, 35);
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .alerta-incidencias a {
+            color: #ffffff;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+        .alerta-incidencias a:hover { color: #002028; }
+
         table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
         th, td { border: 1px solid #002028; padding: 12px; text-align: left; }
         th { background-color: #002028; color: #ffffff; }
         tr:nth-child(even) { background-color: #ede9e3; }
-        .pdf-footer { margin-top: 30px; font-size: 12px; color: #666; border-top: 1px solid #ccc; padding-top: 10px; }
-        .incidencias-box { margin-top: 20px; padding: 15px; border: 2px dashed rgb(224, 59, 35); font-weight: 500; }
+        
+        .res-footer { margin-top: 30px; font-size: 12px; color: #666; border-top: 1px solid #ccc; padding-top: 10px; }
+        .incidencias-box { margin-top: 20px; padding: 15px; border: 2px dashed #002028; font-weight: 500; }
     </style>
-    <!-- Librería HTML2PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
@@ -132,34 +138,37 @@
         </div>
     </div>
 
-    <button id="generar-pdf" style="display: none;">Generar y Descargar PDF</button>
+    <button id="generar-vista" style="display: none;">Ver mi Calendario Personalizado</button>
 
-    <!-- Contenedor optimizado para captura HTML2PDF -->
-    <div id="contenedor-pdf-generacion">
-        <div id="calendario-pdf">
-            <div class="pdf-header">
-                <h2 style="color: rgb(224, 59, 35); margin-bottom: 5px;">Calendario Personalizado de Exámenes</h2>
-                <h3 style="margin-top: 0;" id="pdf-titulacion"></h3>
-                <p>Curso 2026/2027</p>
-            </div>
-            
-            <table id="tabla-pdf">
-                <thead>
-                    <tr>
-                        <th>Asignatura</th>
-                        <th>Convocatoria I</th>
-                        <th>Convocatoria II</th>
-                        <th>Convocatoria III</th>
-                    </tr>
-                </thead>
-                <tbody id="cuerpo-tabla-pdf"></tbody>
-            </table>
+    <!-- Contenedor donde se mostrarán los resultados y las alertas -->
+    <div id="calendario-resultados">
+        <div class="res-header">
+            <h2 style="color: rgb(224, 59, 35); margin-bottom: 5px;">Tu Calendario de Exámenes</h2>
+            <h3 style="margin-top: 0;" id="res-titulacion"></h3>
+        </div>
+        
+        <!-- Caja de alerta de incidencias -->
+        <div id="alerta-colision" class="alerta-incidencias">
+            ⚠️ <strong>¡Atención!</strong> Hemos detectado que tienes dos o más exámenes que coinciden en la misma fecha.<br><br>
+            Recuerda que en este caso tienes derecho a solicitar un cambio de fecha. Por favor, dirígete a la <a href="https://www.um.es/web/derecho/informacion-academica/otra-informacion" target="_blank">web oficial de información académica</a> y consúltalo en el apartado de <strong>Incidencias</strong>.
+        </div>
 
-            <div id="pdf-incidencias" class="incidencias-box"></div>
+        <table id="tabla-res">
+            <thead>
+                <tr>
+                    <th>Asignatura</th>
+                    <th>Convocatoria I</th>
+                    <th>Convocatoria II</th>
+                    <th>Convocatoria III</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpo-tabla-res"></tbody>
+        </table>
 
-            <div class="pdf-footer">
-                <p>Documento generado mediante la herramienta de la Delegación de Estudiantes de la Facultad de Derecho.</p>
-            </div>
+        <div id="res-incidencias" class="incidencias-box"></div>
+
+        <div class="res-footer">
+            <p>Herramienta desarrollada por la Delegación de Estudiantes de la Facultad de Derecho de la Universidad de Murcia.</p>
         </div>
     </div>
 
