@@ -75,15 +75,21 @@
         }
         button:hover { background-color: #b92b17; }
         
-        /* Contenedor invisible en pantalla pero renderizado por el navegador para evitar PDF en blanco */
+        /* SOLUCIÓN AL PDF EN BLANCO: Se posiciona de forma absoluta, invisible pero renderizado */
         #contenedor-pdf-generacion { 
             position: absolute; 
-            left: -9999px; 
             top: 0; 
-            width: 1000px; 
+            left: 0; 
+            width: 100%;
+            z-index: -9999; 
+            opacity: 0; 
+            pointer-events: none;
             display: none; 
         }
+        
+        /* Se define un ancho estático para que la captura de imagen sea exacta */
         #calendario-pdf { 
+            width: 1050px; 
             padding: 40px; 
             background-color: #ffffff;
             color: #002028;
@@ -128,7 +134,7 @@
 
     <button id="generar-pdf" style="display: none;">Generar y Descargar PDF</button>
 
-    <!-- Contenedor oculto estructurado para evitar el error de PDF en blanco -->
+    <!-- Contenedor optimizado para captura HTML2PDF -->
     <div id="contenedor-pdf-generacion">
         <div id="calendario-pdf">
             <div class="pdf-header">

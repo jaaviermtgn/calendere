@@ -313,7 +313,6 @@ selectTitulacion.addEventListener('change', function() {
         seccionAsignaturas.style.display = 'block';
         botonGenerarPDF.style.display = 'block';
 
-        // Estructuración dinámica del DOM (Curso > Cuatrimestre > Asignatura)
         for (const [curso, cuatrimestres] of Object.entries(datosTitulacionActiva.cursos)) {
             const bloqueCurso = document.createElement('div');
             bloqueCurso.className = 'curso-bloque';
@@ -359,10 +358,11 @@ botonGenerarPDF.addEventListener('click', function() {
     const checkboxesMarcados = document.querySelectorAll('#lista-asignaturas input[type="checkbox"]:checked');
     
     if (checkboxesMarcados.length === 0) {
-        alert("Selecciona al menos una asignatura.");
+        alert("Selecciona al menos una asignatura para tu calendario.");
         return;
     }
 
+    // Llenar datos en la plantilla
     document.getElementById('pdf-titulacion').innerText = datosTitulacionActiva.nombre;
     document.getElementById('pdf-incidencias').innerText = datosTitulacionActiva.incidencias;
     
@@ -380,23 +380,25 @@ botonGenerarPDF.addEventListener('click', function() {
         cuerpoTabla.appendChild(fila);
     });
 
-    const contenedorFalso = document.getElementById('contenedor-pdf-generacion');
-    contenedorFalso.style.display = 'block';
+    const contenedor = document.getElementById('contenedor-pdf-generacion');
+    const elementoPDF = document.getElementById('calendario-pdf');
+    
+    // Mostramos el elemento visualmente en el navegador, pero con opacidad cero para evitar destellos extraños
+    contenedor.style.display = 'block';
 
-    // Retrasamos la captura 300ms para asegurar que el navegador repinta la tabla visible
+    // Añadimos un pequeño retraso de 100 milisegundos para que el navegador procese el renderizado real de la tabla
     setTimeout(() => {
-        const elementoPDF = document.getElementById('calendario-pdf');
         const opcionesPDF = {
             margin:       15,
             filename:     'Calendario_Examenes_UMU_26_27.pdf',
             image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2 },
+            html2canvas:  { scale: 2, windowWidth: 1200 }, 
             jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
         };
 
         html2pdf().set(opcionesPDF).from(elementoPDF).save().then(() => {
-            // Volvemos a ocultar el contenedor tras la descarga
-            contenedorFalso.style.display = 'none';
+            // Cuando finaliza la descarga, ocultamos el contenedor de nuevo
+            contenedor.style.display = 'none';
         });
-    }, 300);
+    }, 100);
 });
